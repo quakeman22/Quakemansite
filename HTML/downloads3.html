@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Downloads · Quakeman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:      #0d0f11;
+      --bg2:     #13161a;
+      --bg3:     #1a1e23;
+      --border:  #252a30;
+      --border2: #2e353d;
+      --text:    #cdd6e0;
+      --text2:   #7a8a99;
+      --text3:   #4a5568;
+      --accent:  #4e9eff;
+      --accent2: #1a4a7a;
+      --green:   #3fb950;
+      --yellow:  #e3b341;
+      --red:     #f85149;
+      --font: 'JetBrains Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .page-shell {
+      height: 100%;
+      overflow-y: auto;
+      padding: 14px 14px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border2) var(--bg2);
+    }
+    .page-shell::-webkit-scrollbar { width: 5px; }
+    .page-shell::-webkit-scrollbar-track { background: var(--bg2); }
+    .page-shell::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* ── SEARCH ── */
+    .search-section {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-prompt {
+      color: var(--green);
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      padding: 4px 8px;
+    }
+    .search-input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .search-input-wrap input {
+      border: none;
+      background: transparent;
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+      padding: 3px 0;
+    }
+    .search-input-wrap input::placeholder { color: var(--text3); }
+
+    .btn-search {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--accent);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 0 14px;
+      height: 30px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .btn-search:hover {
+      background: var(--accent2);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* ── HEADER ROW ── */
+    .list-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-line {
+      font-size: 11px;
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+    .prompt-line .ps { color: var(--green); }
+    .prompt-line .cmd { color: var(--text); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge-blue  { background: rgba(78,158,255,.12); color: var(--accent); border: 1px solid rgba(78,158,255,.25); }
+    .badge-green { background: rgba(63,185,80,.12); color: var(--green); border: 1px solid rgba(63,185,80,.25); }
+
+    /* ── GAME LIST ── */
+    .games-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .game-item {
+      display: flex;
+      align-items: center;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.12s;
+      gap: 10px;
+    }
+    .game-item:hover {
+      background: var(--bg3);
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    .game-index {
+      font-size: 10px;
+      color: var(--text3);
+      width: 28px;
+      text-align: right;
+      flex-shrink: 0;
+      font-weight: 300;
+    }
+
+    .game-cover-md {
+      width: 44px;
+      height: 56px;
+      object-fit: cover;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      flex-shrink: 0;
+      border-radius: 1px;
+    }
+
+    .game-info-md {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .game-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .game-item:hover .game-title { color: var(--text); }
+
+    .game-meta-md {
+      font-size: 10px;
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .game-meta-md .ext {
+      color: var(--yellow);
+      font-weight: 500;
+    }
+
+    .game-dl-icon {
+      font-size: 13px;
+      color: var(--text3);
+      flex-shrink: 0;
+      transition: color 0.12s;
+    }
+    .game-item:hover .game-dl-icon { color: var(--accent); }
+
+    /* ── STATES ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text3);
+      font-size: 11px;
+    }
+    .empty-state p { margin-top: 8px; }
+
+    .loading-skeleton {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+    }
+    @keyframes shimmer {
+      0%   { opacity: 0.4; }
+      50%  { opacity: 0.7; }
+      100% { opacity: 0.4; }
+    }
+    .skel-block {
+      background: var(--bg3);
+      border-radius: 2px;
+      animation: shimmer 1.4s ease infinite;
+    }
+
+    .error-state {
+      padding: 14px;
+      background: rgba(248,81,73,.08);
+      border: 1px solid rgba(248,81,73,.3);
+      color: var(--red);
+      font-size: 11px;
+    }
+    .error-state p { margin-bottom: 8px; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-shell">
+
+  <!-- Search -->
+  <div class="search-section">
+    <span class="search-prompt">$ grep</span>
+    <div class="search-input-wrap">
+      <input type="text" id="searchInput" placeholder="buscar jogo... ex: Asphalt, Doom, The Sims" autocomplete="off">
+    </div>
+    <button class="btn-search" id="searchButton">buscar</button>
+  </div>
+
+  <!-- Header -->
+  <div class="list-header">
+    <div class="prompt-line">
+      <span class="ps">$</span>
+      <span class="cmd">ls ./downloads/</span>
+    </div>
+    <span class="badge badge-blue" id="count-badge">carregando...</span>
+  </div>
+
+  <!-- List -->
+  <div id="gamesContainer" class="games-grid"></div>
+
+  <div class="footer-note">A lista está sendo atualizada constantemente.</div>
+</div>
+
+<script>
+  const JSON_URL     = 'https://raw.githubusercontent.com/quakeman22/j2metraduzidos/main/games.json';
+  const DOWNLOAD_BASE = 'https://raw.githubusercontent.com/quakeman22/j2metraduzidos/main/Novas%20Tradu%C3%A7%C3%B5es/';
+
+  const gamesContainer = document.getElementById('gamesContainer');
+  const searchInput    = document.getElementById('searchInput');
+  const searchBtn      = document.getElementById('searchButton');
+  const countBadge     = document.getElementById('count-badge');
+
+  let allGames = [];
+  let currentFiltered = [];
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  }
+
+  function showLoadingSkeletons() {
+    gamesContainer.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      gamesContainer.innerHTML += `
+        <div class="loading-skeleton">
+          <div class="skel-block" style="width:28px;height:10px;"></div>
+          <div class="skel-block" style="width:44px;height:56px;flex-shrink:0;"></div>
+          <div style="flex:1">
+            <div class="skel-block" style="width:65%;height:11px;margin-bottom:7px;"></div>
+            <div class="skel-block" style="width:35%;height:9px;"></div>
+          </div>
+        </div>`;
+    }
+    countBadge.textContent = 'carregando...';
+  }
+
+  function renderGameList(gamesArray) {
+    gamesContainer.innerHTML = '';
+    if (!gamesArray || gamesArray.length === 0) {
+      gamesContainer.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:20px;">∅</div>
+          <p>nenhum jogo encontrado</p>
+          <p>tente outro nome ou limpe a busca.</p>
+        </div>`;
+      countBadge.textContent = '0 jogos';
+      return;
+    }
+
+    countBadge.textContent = `${gamesArray.length} jogos`;
+
+    gamesArray.forEach((game, i) => {
+      const a = document.createElement('a');
+      a.className = 'game-item';
+      a.href = DOWNLOAD_BASE + encodeURIComponent(game.filename);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+
+      const coverUrl = (game.cover_url && game.cover_url.startsWith('http'))
+        ? game.cover_url
+        : 'https://via.placeholder.com/44x56/1a1e23/4a5568?text=J2ME';
+
+      const genero = escapeHtml(game.genero || 'j2me');
+
+      a.innerHTML = `
+        <span class="game-index">${String(i + 1).padStart(3, '0')}</span>
+        <img class="game-cover-md" src="${coverUrl}" alt="capa"
+             onerror="this.src='https://via.placeholder.com/44x56/1a1e23/4a5568?text=JAR'">
+        <div class="game-info-md">
+          <div class="game-title">${escapeHtml(game.display_name)}</div>
+          <div class="game-meta-md">
+            <span>${genero}</span>
+            <span class="ext">.jar</span>
+          </div>
+        </div>
+        <span class="game-dl-icon">↓</span>
+      `;
+      gamesContainer.appendChild(a);
+    });
+  }
+
+  function performSearch() {
+    const term = searchInput.value.trim().toLowerCase();
+    currentFiltered = term
+      ? allGames.filter(g => g.display_name && g.display_name.toLowerCase().includes(term))
+      : [...allGames];
+    renderGameList(currentFiltered);
+  }
+
+  async function loadGamesCatalog() {
+    showLoadingSkeletons();
+    try {
+      const res = await fetch(`${JSON_URL}?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('formato inválido');
+
+      allGames = data.sort((a, b) =>
+        (a.display_name || '').toLowerCase().localeCompare((b.display_name || '').toLowerCase())
+      );
+      currentFiltered = [...allGames];
+      renderGameList(currentFiltered);
+    } catch (err) {
+      console.error(err);
+      gamesContainer.innerHTML = `
+        <div class="error-state">
+          <p>erro ao carregar a biblioteca: ${escapeHtml(err.message)}</p>
+          <button id="retryBtn" class="btn-search">↺ recarregar</button>
+        </div>`;
+      countBadge.textContent = 'erro';
+      document.getElementById('retryBtn')?.addEventListener('click', loadGamesCatalog);
+    }
+  }
+
+  searchBtn.addEventListener('click', e => { e.preventDefault(); performSearch(); });
+  searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); performSearch(); } });
+  searchInput.addEventListener('input', () => { if (!searchInput.value) performSearch(); });
+
+  loadGamesCatalog();
+</script>
+</body>
+</html>
