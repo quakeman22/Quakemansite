@@ -2,16 +2,35 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Real Football - Gameloft</title>
+  <title>Real Football - Quakeman</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg:      #0d0f11;
+      --bg2:     #13161a;
+      --bg3:     #1a1e23;
+      --border:  #252a30;
+      --border2: #2e353d;
+      --text:    #cdd6e0;
+      --text2:   #7a8a99;
+      --text3:   #4a5568;
+      --accent:  #4e9eff;
+      --accent2: #1a4a7a;
+      --green:   #3fb950;
+      --font: 'JetBrains Mono', monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
     html, body {
-      height: 100%; margin: 0; padding: 0;
+      height: 100%;
       overflow: hidden;
-      background: #e4eaf4;
-      font-family: Tahoma, Arial, Helvetica, sans-serif;
-      color: #000;
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text);
     }
 
     .scroll-container {
@@ -19,140 +38,205 @@
       overflow-y: auto;
       overflow-x: hidden;
       scrollbar-width: thin;
-      scrollbar-color: #84a5c9 #f0f5ff;
+      scrollbar-color: var(--border2) var(--bg2);
     }
-    .scroll-container::-webkit-scrollbar { width: 6px; }
-    .scroll-container::-webkit-scrollbar-track { background: #f0f5ff; }
-    .scroll-container::-webkit-scrollbar-thumb { background: #84a5c9; border-radius: 0; }
+    .scroll-container::-webkit-scrollbar { width: 5px; }
+    .scroll-container::-webkit-scrollbar-track { background: var(--bg2); }
+    .scroll-container::-webkit-scrollbar-thumb { background: var(--border2); }
 
-    .list-wrap {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .inner {
+      padding: 14px 12px 28px;
     }
 
-    .game-row {
+    /* prompt header */
+    .prompt-line {
+      font-size: 11px;
+      color: var(--text3);
       display: flex;
       align-items: center;
-      padding: 10px 12px;
-      background: white;
-      border-radius: 0;
-      border: 1px solid #9eb3cf;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .prompt-line .ps  { color: var(--green); }
+    .prompt-line .cmd { color: var(--text); }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+    .badge-blue { background: rgba(78,158,255,.12); color: var(--accent); border: 1px solid rgba(78,158,255,.25); }
+
+    /* search */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+    .search-ps { color: var(--green); font-size: 11px; flex-shrink: 0; }
+    .search-row input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 11px;
+      padding: 5px 8px;
+      outline: none;
+    }
+    .search-row input::placeholder { color: var(--text3); }
+    .search-row input:focus { border-color: var(--accent); }
+
+    /* grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 480px) { .games-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 640px) { .games-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .game-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      overflow: hidden;
       text-decoration: none;
-      color: #000;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.12s, background 0.12s;
     }
-    .game-row:hover { background: #f8fbff; border-color: #6a90b9; }
-
-    .game-thumb {
-      width: 39px;
-      height: 52px;
-      object-fit: contain;
-      flex-shrink: 0;
-      border-radius: 0;
-      margin-right: 14px;
-      border: 1px solid #9eb3cf;
-      background: #e4eaf4;
+    .game-card:hover {
+      border-color: var(--accent);
+      background: var(--bg3);
     }
 
-    .game-info { flex: 1; min-width: 0; }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: var(--bg3);
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .game-card:hover .card-img img { transform: scale(1.05); }
 
-    .game-name {
-      font-weight: bold;
-      font-size: 13px;
-      color: #0000cc;
+    .card-info {
+      padding: 6px 7px 7px;
+      border-top: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.4;
     }
+    .game-card:hover .card-title { color: var(--text); }
 
-    .game-vendor {
-      font-size: 10px;
-      font-weight: bold;
-      color: #666;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .size-chip {
-      flex-shrink: 0;
-      margin-left: 10px;
-      background: #eef3fc;
-      border: 1px solid #d0dbe8;
-      border-radius: 0;
-      padding: 3px 8px;
-      font-size: 10px;
-      font-weight: bold;
-      color: #2c3e50;
-      white-space: nowrap;
+    /* empty */
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text3);
+      font-size: 11px;
     }
   </style>
 </head>
 <body>
 
-  <div class="scroll-container">
-    <div class="list-wrap" id="gamesList"></div>
+<div class="scroll-container">
+  <div class="inner">
+
+    <div class="prompt-line">
+      <span class="ps">$</span>
+      <span class="cmd">ls ./real-football/</span>
+      <span class="badge badge-blue" id="count-badge">15 jogos</span>
+    </div>
+
+    <div class="search-row">
+      <span class="search-ps">$ grep</span>
+      <input type="text" id="searchInput" placeholder="buscar... ex: Real Football 2011">
+    </div>
+
+    <div class="games-grid" id="gamesGrid"></div>
+    <div class="no-results" id="noResults">∅ nenhum jogo encontrado</div>
+
   </div>
+</div>
 
-  <script>
-    const githubApi = 'https://api.github.com/repos/quakeman22/j2metraduzidos/contents/Vendor/GL';
+<script>
+  const games = [
+    { title: "Real Football 2005",  img: "https://i.imgur.com/gFLwhZg.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2005",  img: "https://i.imgur.com/iNAKYN8.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2006",  img: "https://i.imgur.com/DtECPgV.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2007",  img: "https://media.pocketgamer.com/artwork/na-cyv/rf_2007.jpg", link: "GITHUBLINK" },
+    { title: "Real Football 2008",  img: "https://i.imgur.com/6jNeoOk.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2009",  img: "https://i.imgur.com/492ZGur.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2010",  img: "https://i.imgur.com/5xHVU5m.jpeg", link: "GITHUBLINK" },
+    { title: "Real Football 2011",  img: "https://i.imgur.com/sGip2xp.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2012",  img: "https://i.imgur.com/LaevIZL.jpeg", link: "GITHUBLINK" },
+    { title: "Real Football 2013",  img: "https://i.imgur.com/BpVvKTz.jpeg", link: "GITHUBLINK" },
+    { title: "Real Football 2014",  img: "https://i.imgur.com/j8XloEI.jpeg", link: "GITHUBLINK" },
+    { title: "Real Football 2015",  img: "https://images.igdb.com/igdb/image/upload/t_cover_big/co7rko.webp", link: "GITHUBLINK" },
+    { title: "Real Football 2016",  img: "https://i.imgur.com/waAiBZu.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2017",  img: "https://i.imgur.com/HSFhI13.png",  link: "GITHUBLINK" },
+    { title: "Real Football 2018",  img: "https://i.imgur.com/jkxg36L.jpeg", link: "GITHUBLINK" },
+  ];
 
-    const manualGames = [
-      { title: "Real Football 2005", img: "https://i.imgur.com/gFLwhZg.png" },
-      { title: "Real Football 2005", img: "https://i.imgur.com/iNAKYN8.png" },
-      { title: "Real Football 2006", img: "https://i.imgur.com/DtECPgV.png" },
-      { title: "Real Football 2007", img: "https://media.pocketgamer.com/artwork/na-cyv/rf_2007.jpg" },
-      { title: "Real Football 2008", img: "https://i.imgur.com/6jNeoOk.png" },
-      { title: "Real Football 2009", img: "https://i.imgur.com/492ZGur.png" },
-      { title: "Real Football 2010", img: "https://i.imgur.com/5xHVU5m.jpeg" },
-      { title: "Real Football 2011", img: "https://i.imgur.com/sGip2xp.png" },
-      { title: "Real Football 2012", img: "https://i.imgur.com/LaevIZL.jpeg" },
-      { title: "Real Football 2013", img: "https://i.imgur.com/BpVvKTz.jpeg" },
-      { title: "Real Football 2014", img: "https://i.imgur.com/j8XloEI.jpeg" },
-      { title: "Real Football 2015", img: "https://images.igdb.com/igdb/image/upload/t_cover_big/co7rko.webp" },
-      { title: "Real Football 2016", img: "https://i.imgur.com/waAiBZu.png" },
-      { title: "Real Football 2017", img: "https://i.imgur.com/HSFhI13.png" },
-      { title: "Real Football 2018", img: "https://i.imgur.com/jkxg36L.jpeg" },
-    ];
+  const grid    = document.getElementById('gamesGrid');
+  const noRes   = document.getElementById('noResults');
+  const badge   = document.getElementById('count-badge');
+  const input   = document.getElementById('searchInput');
 
-    const listContainer = document.getElementById('gamesList');
-    let githubFiles = [];
-
-    fetch(githubApi)
-      .then(res => res.json())
-      .then(data => {
-        githubFiles = data.filter(item => item.name.toLowerCase().endsWith('.jar'));
-        renderList(manualGames);
-      })
-      .catch(() => renderList(manualGames));
-
-    function renderList(list) {
-      listContainer.innerHTML = '';
-      list.forEach(game => {
-        const fileMatch   = githubFiles.find(f =>
-          f.name.toLowerCase().includes(game.title.toLowerCase())
-        );
-        const downloadUrl = fileMatch ? fileMatch.download_url : '#';
-        const fileSize    = fileMatch ? (fileMatch.size / 1024).toFixed(0) + ' KB' : '';
-
-        const row = document.createElement('a');
-        row.href      = downloadUrl;
-        row.download  = fileMatch ? fileMatch.name : '';
-        row.className = 'game-row';
-
-        row.innerHTML = `
-          <img src="${game.img}" class="game-thumb" alt="${game.title}"
-               onerror="this.src='https://via.placeholder.com/52?text=RF'">
-          <div class="game-info">
-            <div class="game-name">${game.title}</div>
-            <div class="game-vendor">Gameloft</div>
-          </div>
-          ${fileSize ? `<div class="size-chip">${fileSize}</div>` : ''}
-        `;
-        listContainer.appendChild(row);
-      });
+  function render(list) {
+    grid.innerHTML = '';
+    if (!list.length) {
+      noRes.style.display = 'block';
+      badge.textContent = '0 jogos';
+      return;
     }
-  </script>
+    noRes.style.display = 'none';
+    badge.textContent = `${list.length} jogos`;
+
+    list.forEach(game => {
+      const a = document.createElement('a');
+      a.className = 'game-card';
+      a.href = game.link || '#';
+      a.target = '_blank';
+      a.innerHTML = `
+        <div class="card-img">
+          <img src="${game.img}" alt="${game.title}" loading="lazy"
+               onerror="this.src='https://via.placeholder.com/120x160/1a1e23/4a5568?text=RF'">
+        </div>
+        <div class="card-info">
+          <div class="card-title">${game.title}</div>
+        </div>
+      `;
+      grid.appendChild(a);
+    });
+  }
+
+  render(games);
+
+  input.addEventListener('input', () => {
+    const t = input.value.toLowerCase().trim();
+    render(t ? games.filter(g => g.title.toLowerCase().includes(t)) : games);
+  });
+</script>
 </body>
 </html>
