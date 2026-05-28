@@ -2,17 +2,35 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Lista de Jogos - Devalley</title>
+  <title>Devalley - Quakeman</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg:      #0d0f11;
+      --bg2:     #13161a;
+      --bg3:     #1a1e23;
+      --border:  #252a30;
+      --border2: #2e353d;
+      --text:    #cdd6e0;
+      --text2:   #7a8a99;
+      --text3:   #4a5568;
+      --accent:  #4e9eff;
+      --green:   #3fb950;
+      --red:     #f85149;
+      --font: 'JetBrains Mono', monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
     html, body {
-      height: 100%; margin: 0; padding: 0;
+      height: 100%;
       overflow: hidden;
-      background: #e4eaf4;
-      font-family: Tahoma, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      font-family: var(--font);
       font-size: 12px;
-      color: #000;
+      color: var(--text);
     }
 
     .scroll-container {
@@ -20,145 +38,205 @@
       overflow-y: auto;
       overflow-x: hidden;
       scrollbar-width: thin;
-      scrollbar-color: #84a5c9 #f0f5ff;
+      scrollbar-color: var(--border2) var(--bg2);
     }
-    .scroll-container::-webkit-scrollbar { width: 6px; }
-    .scroll-container::-webkit-scrollbar-track { background: #f0f5ff; }
-    .scroll-container::-webkit-scrollbar-thumb { background: #84a5c9; border-radius: 0; }
+    .scroll-container::-webkit-scrollbar { width: 5px; }
+    .scroll-container::-webkit-scrollbar-track { background: var(--bg2); }
+    .scroll-container::-webkit-scrollbar-thumb { background: var(--border2); }
 
-    .list-wrap {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .inner { padding: 14px 12px 28px; }
 
-    .game-row {
+    .prompt-line {
+      font-size: 11px;
+      color: var(--text3);
       display: flex;
       align-items: center;
-      padding: 10px 12px;
-      background: white;
-      border-radius: 0;
-      border: 1px solid #9eb3cf;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .prompt-line .ps  { color: var(--green); }
+    .prompt-line .cmd { color: var(--text); }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-weight: 500;
+      background: rgba(78,158,255,.12);
+      color: var(--accent);
+      border: 1px solid rgba(78,158,255,.25);
+    }
+
+    /* skeleton */
+    @keyframes shimmer { 0%,100%{opacity:.35} 50%{opacity:.65} }
+    .skel { background: var(--bg3); animation: shimmer 1.4s ease infinite; }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 480px) { .games-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 640px) { .games-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .game-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      overflow: hidden;
       text-decoration: none;
-      color: #000;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.12s, background 0.12s;
     }
-    .game-row:hover { background: #f8fbff; border-color: #6a90b9; }
+    .game-card:hover { border-color: var(--accent); background: var(--bg3); }
 
-    .game-thumb {
-      width: 39px;
-      height: 52px;
-      object-fit: contain;
-      flex-shrink: 0;
-      border-radius: 0;
-      margin-right: 14px;
-      border: 1px solid #9eb3cf;
-      background: #e4eaf4;
+    .card-img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .game-card:hover .card-img img { transform: scale(1.05); }
+
+    .card-placeholder {
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 1px;
     }
 
-    .game-thumb-placeholder {
-      width: 52px; height: 52px;
-      border-radius: 0;
-      background: #e4eaf4;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      margin-right: 14px;
-      border: 1px solid #9eb3cf;
+    .card-info {
+      padding: 6px 7px 7px;
+      border-top: 1px solid var(--border);
     }
-    .game-thumb-placeholder span {
-      color: #84a5c9;
-      font-size: 11px;
-    }
-
-    .game-info { flex: 1; min-width: 0; }
-
-    .game-name {
-      font-weight: bold;
-      font-size: 13px;
-      color: #0000cc;
+    .card-title {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.4;
+    }
+    .game-card:hover .card-title { color: var(--text); }
+    .card-sub {
+      font-size: 9px;
+      color: var(--text3);
+      margin-top: 1px;
     }
 
-    .game-vendor {
-      font-size: 10px;
-      font-weight: bold;
-      color: #666;
-      text-transform: uppercase;
-      margin-top: 2px;
+    /* skeleton card */
+    .skel-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      overflow: hidden;
     }
-
-    .size-chip {
-      flex-shrink: 0;
-      margin-left: 10px;
-      background: #eef3fc;
-      border: 1px solid #d0dbe8;
-      border-radius: 0;
-      padding: 3px 8px;
-      font-size: 10px;
-      font-weight: bold;
-      color: #2c3e50;
-      white-space: nowrap;
+    .skel-img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+    }
+    .skel-bar {
+      height: 10px;
+      border-radius: 2px;
+      margin: 8px 7px 6px;
+      width: 70%;
     }
 
     .error-state {
-      padding: 20px 16px;
-      color: #555;
-      font-size: 12px;
-      text-align: center;
-      background: white;
-      border: 1px solid #9eb3cf;
+      padding: 16px;
+      background: rgba(248,81,73,.08);
+      border: 1px solid rgba(248,81,73,.3);
+      color: var(--red);
+      font-size: 11px;
     }
   </style>
 </head>
 <body>
 
-  <div class="scroll-container">
-    <div class="list-wrap" id="gamesList"></div>
+<div class="scroll-container">
+  <div class="inner">
+
+    <div class="prompt-line">
+      <span class="ps">$</span>
+      <span class="cmd">ls ./devalley/</span>
+      <span class="badge" id="count-badge">carregando...</span>
+    </div>
+
+    <div class="games-grid" id="gamesGrid"></div>
+
   </div>
+</div>
 
-  <script>
-    const apiUrl = 'https://api.github.com/repos/quakeman22/j2metraduzidos/contents/Vendor/Devalley';
-    const list = document.getElementById('gamesList');
+<script>
+  const apiUrl = 'https://api.github.com/repos/quakeman22/j2metraduzidos/contents/Vendor/Devalley';
 
-    fetch(apiUrl)
-      .then(r => r.json())
-      .then(data => {
-        const jars   = data.filter(i => i.name.toLowerCase().endsWith('.jar'));
-        const images = data.filter(i => /\.(png|jpg|jpeg|webp)$/i.test(i.name));
-        renderList(jars.sort((a, b) => a.name.localeCompare(b.name)), images);
-      })
-      .catch(() => { list.innerHTML = '<div class="error-state">Erro ao carregar.</div>'; });
+  const grid  = document.getElementById('gamesGrid');
+  const badge = document.getElementById('count-badge');
 
-    function renderList(games, images) {
-      list.innerHTML = '';
-      games.forEach(file => {
-        const nameNoExt  = file.name.replace(/\.jar$/i, '');
-        const coverFile  = images.find(img => img.name.toLowerCase().startsWith(nameNoExt.toLowerCase()));
-        const cleanName  = nameNoExt.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').trim();
-        const sizeKB     = (file.size / 1024).toFixed(0);
-
-        const row = document.createElement('a');
-        row.href      = file.download_url;
-        row.className = 'game-row';
-
-        const thumbHtml = coverFile
-          ? `<img src="${coverFile.download_url}" class="game-thumb" alt="${cleanName}">`
-          : `<div class="game-thumb-placeholder"><span>J2ME</span></div>`;
-
-        row.innerHTML = `
-          ${thumbHtml}
-          <div class="game-info">
-            <div class="game-name">${cleanName}</div>
-            <div class="game-vendor">Devalley Entertainment</div>
-          </div>
-          <div class="size-chip">${sizeKB} KB</div>
-        `;
-        list.appendChild(row);
-      });
+  // skeletons while loading
+  function showSkeletons() {
+    grid.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      grid.innerHTML += `
+        <div class="skel-card">
+          <div class="skel-img skel"></div>
+          <div class="skel-bar skel"></div>
+        </div>`;
     }
-  </script>
+  }
+
+  function render(jars, images) {
+    grid.innerHTML = '';
+    badge.textContent = jars.length + ' jogos';
+
+    jars.forEach(file => {
+      const nameNoExt = file.name.replace(/\.jar$/i, '');
+      const coverFile = images.find(img => img.name.toLowerCase().startsWith(nameNoExt.toLowerCase()));
+      const cleanName = nameNoExt.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').trim();
+      const sizeKB    = (file.size / 1024).toFixed(0) + ' KB';
+
+      const a = document.createElement('a');
+      a.className = 'game-card';
+      a.href = file.download_url;
+
+      const imgHtml = coverFile
+        ? `<img src="${coverFile.download_url}" alt="${cleanName}" loading="lazy"
+                onerror="this.parentElement.innerHTML='<span class=card-placeholder>J2ME</span>'">`
+        : `<span class="card-placeholder">J2ME</span>`;
+
+      a.innerHTML = `
+        <div class="card-img">${imgHtml}</div>
+        <div class="card-info">
+          <div class="card-title">${cleanName}</div>
+          <div class="card-sub">${sizeKB}</div>
+        </div>`;
+      grid.appendChild(a);
+    });
+  }
+
+  showSkeletons();
+
+  fetch(apiUrl)
+    .then(r => r.json())
+    .then(data => {
+      const jars   = data.filter(i => i.name.toLowerCase().endsWith('.jar'))
+                         .sort((a, b) => a.name.localeCompare(b.name));
+      const images = data.filter(i => /\.(png|jpg|jpeg|webp)$/i.test(i.name));
+      render(jars, images);
+    })
+    .catch(() => {
+      grid.innerHTML = `<div class="error-state" style="grid-column:1/-1">erro ao carregar a biblioteca. verifique a conexão.</div>`;
+      badge.textContent = 'erro';
+    });
+</script>
 </body>
 </html>
