@@ -3,120 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Servidor de Arquivos</title>
+<title>Quakeman</title>
 <style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:#008080;font:13px Tahoma,"MS Sans Serif",Arial,sans-serif;color:#000;
- display:flex;align-items:center;justify-content:center;padding:12px 12px 44px;overflow:hidden}
-.icons{position:fixed;left:12px;top:12px;display:flex;flex-direction:column;gap:18px}
-.icons div{width:72px;text-align:center;color:#fff;font-size:12px;text-shadow:1px 1px #000}
-.icons i{display:block;font-style:normal;font-size:30px;margin-bottom:2px}
-.task{position:fixed;left:0;right:0;bottom:0;height:34px;background:#c0c0c0;display:flex;
- align-items:center;justify-content:space-between;padding:3px 4px;border-top:2px solid #fff}
-.task .start,.task .clock,.task .app{padding:2px 8px;border:2px solid;border-color:#fff #404040 #404040 #fff}
-.task .start{font-weight:bold}
-.task .app{border-color:#404040 #fff #fff #404040;background:#d8d8d8;margin-left:6px;flex:1;max-width:220px;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.task .left{display:flex;align-items:center;min-width:0;flex:1}
-.task .clock{border-color:#808080 #fff #fff #808080;font-size:12px}
-.win{background:#c0c0c0;width:min(920px,100%);height:min(620px,100%);display:flex;flex-direction:column;position:relative;z-index:1;
- border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000}
-.title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;
- padding:3px 4px;display:flex;justify-content:space-between;align-items:center;margin:2px}
-.title b{display:flex;gap:6px;align-items:center}
-.btns span{display:inline-block;width:16px;height:14px;background:#c0c0c0;color:#000;margin-left:2px;
- text-align:center;line-height:12px;font-size:11px;border:2px solid;border-color:#fff #404040 #404040 #fff}
-.menu{padding:2px 6px;border-bottom:1px solid #808080}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#008080;font:13px Tahoma,"MS Sans Serif",Arial,sans-serif;color:#000;user-select:none}
+#desk{position:fixed;inset:0 0 34px 0}
+.icons{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:14px}
+.ic{width:78px;text-align:center;color:#fff;font-size:12px;text-shadow:1px 1px #000;cursor:default;padding:2px}
+.ic i{display:block;font-style:normal;font-size:30px;margin-bottom:2px}
+.ic.sel span{background:#000080;outline:1px dotted #ff0;text-shadow:none}
+.task{position:fixed;left:0;right:0;bottom:0;height:34px;background:#c0c0c0;display:flex;align-items:center;gap:4px;
+ padding:3px 4px;border-top:2px solid #fff;z-index:9999}
+.bv{border:2px solid;border-color:#fff #404040 #404040 #fff}
+.start{padding:2px 8px;font-weight:bold;border:2px solid;border-color:#fff #404040 #404040 #fff;height:26px;line-height:20px}
+#tb{display:flex;gap:4px;flex:1;min-width:0}
+.tbtn{font:13px Tahoma,Arial,sans-serif;height:26px;max-width:200px;flex:1;padding:0 8px;background:#c0c0c0;cursor:pointer;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;border:2px solid;border-color:#fff #404040 #404040 #fff}
+.tbtn.on{border-color:#404040 #fff #fff #404040;background:repeating-conic-gradient(#c0c0c0 0 25%,#fff 0 50%) 0 0/2px 2px;font-weight:bold}
+.tbtn[hidden]{display:none}
+.clock{padding:2px 8px;font-size:12px;border:1px solid;border-color:#808080 #fff #fff #808080;height:26px;line-height:20px}
+.w{position:absolute;background:#c0c0c0;display:flex;flex-direction:column;border:2px solid;border-color:#fff #404040 #404040 #fff;
+ box-shadow:1px 1px 0 #000}
+.w[hidden]{display:none!important}
+.w.max{left:0!important;top:0!important;width:100%!important;height:100%!important}
+.title{background:#808080;color:#c0c0c0;font-weight:bold;padding:3px 4px;display:flex;justify-content:space-between;align-items:center;
+ margin:2px;cursor:default;touch-action:none;flex:none}
+.w.act .title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff}
+.title b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;flex:none}
+.btns span{width:16px;height:14px;background:#c0c0c0;color:#000;margin-left:2px;text-align:center;line-height:11px;font-size:11px;cursor:pointer;
+ border:2px solid;border-color:#fff #404040 #404040 #fff}
+.btns span:active{border-color:#404040 #fff #fff #404040}
+.menu{padding:2px 6px;border-bottom:1px solid #808080;flex:none}
+.menu a{color:#000;text-decoration:none;margin-right:12px}.menu a:hover{background:#000080;color:#fff}
+.shield{position:absolute;left:0;right:0;top:28px;bottom:0;z-index:5;display:none}
+.w:not(.act) .shield{display:block}
 .body{flex:1;display:flex;min-height:0;padding:4px;gap:4px}
-.side{width:190px;flex:none;background:#c0c0c0;padding:4px;overflow:auto;
- border:2px solid;border-color:#808080 #fff #fff #808080}
+.side{width:190px;flex:none;padding:4px;overflow:auto;border:2px solid;border-color:#808080 #fff #fff #808080}
 .side h4{margin:2px 0 6px;font-size:12px}
 .side a{display:block;padding:5px 6px;margin-bottom:3px;color:#000;text-decoration:none;cursor:pointer;
  border:2px solid;border-color:#fff #404040 #404040 #fff;background:#c0c0c0}
-.side a:active,.side a.on{border-color:#404040 #fff #fff #404040;background:#d8d8d8;font-weight:bold}
-.view{flex:1;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;min-width:0}
-iframe{width:100%;height:100%;border:0;display:block}
-#native button{font:13px Tahoma,Arial,sans-serif;padding:3px 12px;background:#c0c0c0;cursor:pointer;
- border:2px solid;border-color:#fff #404040 #404040 #fff}
-#native{display:none;height:100%;overflow-y:auto;background:#fff}
+.side a.on{border-color:#404040 #fff #fff #404040;background:#d8d8d8;font-weight:bold}
+.view{flex:1;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;min-width:0;position:relative}
+iframe{width:100%;height:100%;border:0;display:block;background:#000}
+#frame{background:#fff}
+.status{display:flex;gap:4px;padding:3px 4px 4px;flex:none}
+.status div{flex:1;padding:2px 6px;border:1px solid;border-color:#808080 #fff #fff #808080}
+#native{display:none;height:100%;overflow-y:auto;background:#fff;user-select:text}
+#native button{font:13px Tahoma,Arial,sans-serif;padding:3px 12px;background:#c0c0c0;cursor:pointer;border:2px solid;border-color:#fff #404040 #404040 #fff}
 .cols,.row{display:flex;align-items:center;gap:8px;padding:3px 6px}
 .cols{position:sticky;top:0;background:#c0c0c0;font-weight:bold;border-bottom:2px solid #808080;z-index:1}
 .row{color:#000;text-decoration:none;border-bottom:1px dotted #bbb;font-family:"Courier New",monospace}
-.row:hover{background:#000080;color:#fff}
-.row:hover .ext{color:#ff0}
-.row:hover .ix{color:#c0c0ff}
+.row:hover{background:#000080;color:#fff}.row:hover .ext{color:#ff0}.row:hover .ix{color:#c0c0ff}
 .ix{width:36px;text-align:right;flex:none;color:#808080}
 .cover{width:28px;height:36px;object-fit:cover;flex:none;background:#c0c0c0;border:1px solid #808080}
 .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gen{width:110px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ext{width:40px;flex:none;color:#808000;font-weight:bold}
 .msg{padding:24px;text-align:center;font-family:"Courier New",monospace}
-@media(max-width:600px){.gen{display:none}.ix{width:28px}}
-.status{display:flex;gap:4px;padding:3px 4px 4px}
-.status div{flex:1;padding:2px 6px;border:1px solid;border-color:#808080 #fff #fff #808080}
-@media(max-width:600px){
- body{padding:6px 6px 40px}
- .icons{display:none}
- .win{width:100%;height:100%}
+@media(max-width:700px){
+ .icons{flex-direction:row;left:6px;top:6px;gap:6px}
+ .w{left:6px!important;top:76px!important;width:calc(100% - 12px)!important;height:calc(100% - 82px)!important}
  .body{flex-direction:column}
  .side{width:auto;display:flex;flex-wrap:wrap;gap:3px}
- .side h4{display:none}
- .side a{margin:0}
+ .side h4{display:none}.side a{margin:0}
+ .gen{display:none}.ix{width:28px}
+ .btns [data-a=max]{display:none}
 }
 </style>
 </head>
 <body>
-<div class="icons">
- <div><i>🖥️</i>Meu Computador</div>
- <div><i>🗑️</i>Lixeira</div>
- <div><i>📁</i>Arquivos</div>
-</div>
-<div class="task">
- <div class="left"><span class="start">🪟 Iniciar</span><span class="app">🖥️ SERVIDOR - C:\ARQUIVOS</span></div>
- <span class="clock" id="clk">00:00</span>
-</div>
-<div class="win">
- <div class="title"><b>🖥️ SERVIDOR - C:\ARQUIVOS</b><span class="btns"><span>_</span><span>□</span><span>x</span></span></div>
- <div class="menu">Arquivo &nbsp; Editar &nbsp; Exibir &nbsp; Ajuda</div>
- <div class="body">
-  <nav class="side" id="nav"><h4>📁 Pastas</h4></nav>
-  <div class="view"><iframe id="frame" title="conteudo"></iframe><div id="native"></div></div>
+<div id="desk">
+ <div class="icons">
+  <div class="ic" data-open="files"><i>📁</i><span>Arquivos</span></div>
+  <div class="ic" data-open="game"><i>🎮</i><span>Jogar Online</span></div>
+  <div class="ic"><i>🗑️</i><span>Lixeira</span></div>
  </div>
- <div class="status"><div id="st">Pronto</div><div>Servidor online</div></div>
+
+ <section class="w" id="w-files" data-title="Arquivos - C:\ARQUIVOS" data-ico="📁" data-w="920" data-h="620" hidden>
+  <div class="title"><b>📁 Arquivos - C:\ARQUIVOS</b><span class="btns"><span data-a="min">_</span><span data-a="max">□</span><span data-a="close">x</span></span></div>
+  <div class="menu">Arquivo &nbsp; Editar &nbsp; Exibir &nbsp; Ajuda</div>
+  <div class="body">
+   <nav class="side" id="nav"><h4>📁 Pastas</h4></nav>
+   <div class="view"><iframe id="frame" title="conteudo"></iframe><div id="native"></div></div>
+  </div>
+  <div class="status"><div id="st">Pronto</div><div>Servidor online</div></div>
+  <div class="shield"></div>
+ </section>
+
+ <section class="w" id="w-game" data-title="Jogar Online - FreeJ2ME" data-ico="🎮" data-w="860" data-h="600" hidden>
+  <div class="title"><b>🎮 Jogar Online - FreeJ2ME</b><span class="btns"><span data-a="min">_</span><span data-a="max">□</span><span data-a="close">x</span></span></div>
+  <div class="menu"><a href="https://zb3.me/freej2me-web/web/" target="_blank" rel="noopener">↗ Abrir em nova aba</a></div>
+  <div class="body"><div class="view"><iframe id="gframe" data-src="https://zb3.me/freej2me-web/web/" title="FreeJ2ME" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"></iframe></div></div>
+  <div class="shield"></div>
+ </section>
+</div>
+
+<div class="task">
+ <span class="start">🪟 Iniciar</span>
+ <div id="tb"></div>
+ <span class="clock" id="clk">00:00</span>
 </div>
 
 <script>
-/* ===== CONFIGURE AQUI ===== */
-/* Cada item: nome do menu + src (arquivo .html) OU html (conteúdo embutido de exemplo). */
+/* ===== PÁGINAS DA JANELA "ARQUIVOS" ===== */
 const PAGES = [
-  {id:"inicio",  nome:"📄 Início",   html:"<h2>Bem-vindo</h2><p>Escolha uma pasta na barra lateral.</p><pre>C:\\&gt; _</pre>"},
-  {id:"downloads", nome:"💾 Traduções", native:true},
-  {id:"jogos",   nome:"💾 Mods",    src:"pages/jogos.html",   demo:[["jogo1.jar","120 KB","2009-03-12"],["jogo2.jar","98 KB","2008-11-02"],["leiame.txt","1 KB","2010-01-01"]]},
-  {id:"tools",   nome:"🛠️ Ferramentas", src:"pages/tools.html", demo:[["tool.zip","2.4 MB","2020-05-20"],["editor.exe","310 KB","2019-07-07"]]},
-  {id:"docs",    nome:"📚 Documentos",  src:"pages/docs.html",  demo:[["manual.pdf","1.1 MB","2018-02-14"]]}
+  {id:"inicio", nome:"📄 Início", html:"<h2>Bem-vindo</h2><p>Escolha uma pasta na barra lateral.</p><pre>C:\\&gt; _</pre>"},
+  {id:"downloads", nome:"💾 Downloads", native:true},
+  {id:"jogos", nome:"💾 Jogos", src:"pages/jogos.html", demo:[["jogo1.jar","120 KB","2009-03-12"],["jogo2.jar","98 KB","2008-11-02"],["leiame.txt","1 KB","2010-01-01"]]},
+  {id:"tools", nome:"🛠️ Ferramentas", src:"pages/tools.html", demo:[["tool.zip","2.4 MB","2020-05-20"],["editor.exe","310 KB","2019-07-07"]]},
+  {id:"docs", nome:"📚 Documentos", src:"pages/docs.html", demo:[["manual.pdf","1.1 MB","2018-02-14"]]}
 ];
-/* ========================== */
+/* ======================================== */
 
+/* ---------- Gerenciador de janelas ---------- */
+const desk=document.getElementById("desk"), tb=document.getElementById("tb");
+const mobile=()=>innerWidth<=700;
+let z=10, act=null; const wins={};
+
+document.querySelectorAll(".w").forEach((w,n)=>{
+  const id=w.id.slice(2), btn=document.createElement("button");
+  btn.className="tbtn"; btn.hidden=true; btn.textContent=w.dataset.ico+" "+w.dataset.title.split(" - ")[0];
+  btn.onclick=()=>{
+    if(w.hidden){ w.hidden=false; focusWin(id); }
+    else if(act===id){ minWin(id); }
+    else focusWin(id);
+  };
+  tb.appendChild(btn); wins[id]={w,btn,n,placed:false};
+});
+
+function focusWin(id){
+  act=id;
+  for(const k in wins){const o=wins[k]; o.w.classList.toggle("act",k===id); o.btn.classList.toggle("on",k===id&&!o.w.hidden);}
+  wins[id].w.style.zIndex=++z;
+}
+function place(o){
+  const W=desk.clientWidth,H=desk.clientHeight;
+  const w=Math.min(+o.w.dataset.w,W-16),h=Math.min(+o.w.dataset.h,H-16);
+  Object.assign(o.w.style,{width:w+"px",height:h+"px",
+   left:Math.max(0,(W-w)/2+o.n*40-20)+"px",top:Math.max(0,(H-h)/2+o.n*30-15)+"px"});
+  o.placed=true;
+}
+function openWin(id){
+  const o=wins[id]; if(!o.placed) place(o);
+  o.w.hidden=false; o.btn.hidden=false;
+  const f=o.w.querySelector("iframe[data-src]");
+  if(f&&(!f.src||f.src==="about:blank")) f.src=f.dataset.src;
+  focusWin(id);
+  if(id==="files"&&!filesReady){ filesReady=true; openPage(hashStart()); }
+}
+function minWin(id){
+  const o=wins[id]; o.w.hidden=true; o.btn.classList.remove("on");
+  if(act===id) act=null;
+}
+function closeWin(id){
+  const o=wins[id]; o.w.hidden=true; o.btn.hidden=true;
+  const f=o.w.querySelector("iframe[data-src]"); if(f) f.src="about:blank";
+  if(act===id) act=null;
+}
+
+desk.addEventListener("pointerdown",e=>{
+  const w=e.target.closest(".w"); if(w) focusWin(w.id.slice(2));
+  const t=e.target.closest(".title");
+  if(!t||e.target.closest(".btns")||mobile()||w.classList.contains("max")) return;
+  const sx=e.clientX-w.offsetLeft, sy=e.clientY-w.offsetTop;
+  t.setPointerCapture(e.pointerId);
+  const mv=ev=>{
+    w.style.left=Math.min(Math.max(ev.clientX-sx,80-w.offsetWidth),desk.clientWidth-80)+"px";
+    w.style.top=Math.min(Math.max(ev.clientY-sy,0),desk.clientHeight-30)+"px";
+  };
+  const up=()=>{t.removeEventListener("pointermove",mv);t.removeEventListener("pointerup",up)};
+  t.addEventListener("pointermove",mv); t.addEventListener("pointerup",up);
+});
+desk.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]"); if(!b) return;
+  const w=b.closest(".w"), id=w.id.slice(2), a=b.dataset.a;
+  if(a==="min") minWin(id); else if(a==="close") closeWin(id); else w.classList.toggle("max");
+});
+document.querySelectorAll(".ic").forEach(ic=>{
+  ic.onclick=()=>{
+    document.querySelectorAll(".ic").forEach(x=>x.classList.toggle("sel",x===ic));
+    if(ic.dataset.open&&(matchMedia("(pointer:coarse)").matches||mobile())) openWin(ic.dataset.open);
+  };
+  ic.ondblclick=()=>{ if(ic.dataset.open) openWin(ic.dataset.open); };
+});
+
+const clk=document.getElementById("clk");
+const tick=()=>clk.textContent=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+tick(); setInterval(tick,30000);
+
+/* ---------- Conteúdo da janela Arquivos ---------- */
 const CSS=`<style>body{font:13px "Courier New",monospace;margin:12px;background:#fff;color:#000}
 h2{margin:0 0 8px;font:bold 15px Tahoma,Arial}table{border-collapse:collapse;width:100%}
 th{background:#c0c0c0;text-align:left;padding:3px 8px;border:2px solid;border-color:#fff #404040 #404040 #fff}
 td{padding:3px 8px;border-bottom:1px dotted #aaa}a{color:#00f}tr:hover td{background:#000080;color:#fff}
 tr:hover a{color:#fff}</style>`;
-
 function demoHtml(p){
   const rows=p.demo.map(f=>`<tr><td>📄 <a href="#">${f[0]}</a></td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join("");
   return CSS+`<h2>C:\\${p.id.toUpperCase()}\\</h2><table><tr><th>Nome</th><th>Tamanho</th><th>Data</th></tr>${rows}</table>`;
 }
-
 const nav=document.getElementById("nav"), frame=document.getElementById("frame"), st=document.getElementById("st");
-
 const nat=document.getElementById("native");
 const JSON_URL="https://raw.githubusercontent.com/quakeman22/j2metraduzidos/main/games.json";
 const DL_BASE="https://raw.githubusercontent.com/quakeman22/j2metraduzidos/main/Novas%20Tradu%C3%A7%C3%B5es/";
 const NOIMG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='36'%3E%3Crect width='28' height='36' fill='%23c0c0c0'/%3E%3Ctext x='14' y='22' font-size='9' text-anchor='middle' fill='%23404040' font-family='monospace'%3EJAR%3C/text%3E%3C/svg%3E";
 const esc=s=>s?String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])):"";
-let games=null;
+let games=null, filesReady=false;
 
 function renderDownloads(){
   const rows=games.map((g,i)=>{
@@ -129,7 +222,6 @@ function renderDownloads(){
   nat.innerHTML=`<div class="cols"><span class="ix">#</span><span style="width:28px;flex:none"></span><span class="nm">Nome</span><span class="gen">Gênero</span><span class="ext">Tipo</span></div>`+rows;
   st.textContent=games.length+" arquivo(s)";
 }
-
 async function loadDownloads(){
   if(games){ renderDownloads(); return; }
   nat.innerHTML='<div class="msg">Carregando lista...<br>Aguarde.</div>';
@@ -147,41 +239,35 @@ async function loadDownloads(){
   }
 }
 
-function open(id){
+function openPage(id){
   const p=PAGES.find(x=>x.id===id)||PAGES[0];
   nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.id===p.id));
-  st.textContent="Carregando "+p.nome.replace(/^\S+\s/,"")+"...";
+  const nome=p.nome.replace(/^\S+\s/,"");
+  st.textContent="Carregando "+nome+"...";
+  try{ history.replaceState(null,"","#"+p.id); }catch(e){}
   if(p.native){
-    frame.style.display="none"; nat.style.display="block";
-    loadDownloads();
-    try{ history.replaceState(null,"","#"+p.id); }catch(e){}
-    return;
+    frame.style.display="none"; nat.style.display="block"; loadDownloads(); return;
   }
   frame.style.display="block"; nat.style.display="none";
   frame.onload=()=>{
-    st.textContent=p.nome.replace(/^\S+\s/,"");
-    /* se a página real não existir, mostra a lista de exemplo */
+    st.textContent=nome;
     try{
       const d=frame.contentDocument;
-      if(p.src&&p.demo&&d&&d.body&&/404|not found/i.test(d.title+d.body.innerText.slice(0,200))) frame.srcdoc=CSS+demoHtml(p).replace(CSS,"");
+      if(p.src&&p.demo&&d&&d.body&&/404|not found/i.test(d.title+d.body.innerText.slice(0,200))) frame.srcdoc=demoHtml(p);
     }catch(e){}
   };
   if(p.src){ frame.removeAttribute("srcdoc"); frame.src=p.src; }
   else { frame.removeAttribute("src"); frame.srcdoc=CSS+p.html; }
-  try{ history.replaceState(null,"","#"+p.id); }catch(e){}
 }
-
 PAGES.forEach(p=>{
   const a=document.createElement("a");
-  a.textContent=p.nome; a.dataset.id=p.id;
-  a.onclick=()=>open(p.id);
+  a.textContent=p.nome; a.dataset.id=p.id; a.onclick=()=>openPage(p.id);
   nav.appendChild(a);
 });
-const clk=document.getElementById("clk");
-const tick=()=>clk.textContent=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-tick(); setInterval(tick,30000);
-let first=PAGES[0].id; try{ first=location.hash.slice(1)||first; }catch(e){}
-open(first);
+function hashStart(){ try{ return location.hash.slice(1)||PAGES[0].id; }catch(e){ return PAGES[0].id; } }
+
+/* abre a janela Arquivos ao entrar */
+openWin("files");
 </script>
 </body>
 </html>
