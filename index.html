@@ -1,784 +1,187 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quakeman</title>
-<link rel="icon" type="image/png" href="/img/Java.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servidor de Arquivos</title>
 <style>
-:root {
-    --bg:        #0d0f11;
-    --bg2:       #13161a;
-    --bg3:       #1a1e23;
-    --border:    #252a30;
-    --border2:   #2e353d;
-    --text:      #cdd6e0;
-    --text2:     #7a8a99;
-    --text3:     #4a5568;
-    --accent:    #4e9eff;
-    --accent2:   #1a4a7a;
-    --green:     #3fb950;
-    --yellow:    #e3b341;
-    --red:       #f85149;
-    --sidebar-w: 230px;
-    --font: 'JetBrains Mono', 'Geist Mono', monospace;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 13px;
-    line-height: 1.6;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-/* ── TOPBAR ─────────────────────────────────────────────── */
-.topbar {
-    height: 42px;
-    background: var(--bg2);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    padding: 0 14px;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    flex-shrink: 0;
-}
-
-.hamburger {
-    display: none;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 4px 6px;
-    color: var(--text2);
-    font-size: 16px;
-    line-height: 1;
-    border-radius: 3px;
-}
-.hamburger:hover { background: var(--bg3); color: var(--text); }
-
-.topbar-logo {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    letter-spacing: -0.5px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-.topbar-logo .dot { color: var(--accent); }
-.topbar-logo .tag { color: var(--text3); font-weight: 300; font-size: 11px; }
-
-.topbar-path {
-    color: var(--text3);
-    font-size: 11px;
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.topbar-path span { color: var(--text2); }
-
-.topbar-links {
-    display: flex;
-    gap: 2px;
-    margin-left: auto;
-}
-.topbar-links a {
-    color: var(--text2);
-    font-size: 11px;
-    padding: 4px 9px;
-    border-radius: 3px;
-    border: 1px solid transparent;
-    transition: all 0.15s;
-}
-.topbar-links a:hover {
-    background: var(--bg3);
-    border-color: var(--border);
-    color: var(--text);
-    text-decoration: none;
-}
-
-/* ── BODY LAYOUT ─────────────────────────────────────────── */
-.layout {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-}
-
-/* ── SIDEBAR ─────────────────────────────────────────────── */
-.sidebar {
-    width: var(--sidebar-w);
-    background: var(--bg2);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-/* sidebar overlay backdrop (mobile) */
-.sidebar-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.55);
-    z-index: 90;
-}
-.sidebar-backdrop.open { display: block; }
-
-/* profile mini */
-.sidebar-profile {
-    padding: 14px 14px 10px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-.sidebar-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 3px;
-    object-fit: cover;
-    border: 1px solid var(--border2);
-    flex-shrink: 0;
-}
-.sidebar-profile-info {}
-.sidebar-profile-name {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text);
-}
-.sidebar-profile-status {
-    font-size: 10px;
-    color: var(--green);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-.sidebar-profile-status::before {
-    content: '';
-    width: 6px; height: 6px;
-    background: var(--green);
-    border-radius: 50%;
-    display: inline-block;
-}
-
-/* nav sections */
-.nav-section {
-    border-bottom: 1px solid var(--border);
-}
-
-.nav-section-header {
-    padding: 8px 14px 6px;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text3);
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    user-select: none;
-    transition: color 0.15s;
-}
-.nav-section-header:hover { color: var(--text2); }
-.nav-section-header .chevron {
-    font-size: 9px;
-    transition: transform 0.2s;
-}
-.nav-section-header.open .chevron { transform: rotate(90deg); }
-
-.nav-list {
-    list-style: none;
-    overflow: hidden;
-    max-height: 0;
-    transition: max-height 0.25s ease;
-}
-.nav-list.open { max-height: 400px; }
-
-.nav-list li a,
-.nav-list li span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 14px 5px 20px;
-    font-size: 12px;
-    color: var(--text2);
-    cursor: pointer;
-    transition: all 0.12s;
-    border-left: 2px solid transparent;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.nav-list li a:hover,
-.nav-list li span:hover {
-    color: var(--text);
-    background: var(--bg3);
-    text-decoration: none;
-    border-left-color: var(--accent);
-}
-.nav-list li a.active {
-    color: var(--accent);
-    background: var(--accent2);
-    border-left-color: var(--accent);
-}
-.nav-list li a .icon { font-size: 11px; opacity: 0.7; flex-shrink: 0; }
-
-/* sidebar bottom */
-.sidebar-bottom {
-    margin-top: auto;
-    border-top: 1px solid var(--border);
-    padding: 10px 14px;
-    font-size: 10px;
-    color: var(--text3);
-    line-height: 1.8;
-}
-.sidebar-bottom a { color: var(--text3); }
-.sidebar-bottom a:hover { color: var(--accent); text-decoration: none; }
-
-/* ── MAIN CONTENT ────────────────────────────────────────── */
-.main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    background: var(--bg);
-}
-
-/* tabs bar */
-.tabs-bar {
-    height: 36px;
-    background: var(--bg2);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-end;
-    padding: 0 8px;
-    gap: 0;
-    overflow-x: auto;
-    flex-shrink: 0;
-}
-.tab {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 14px;
-    height: 36px;
-    font-size: 11px;
-    color: var(--text3);
-    cursor: pointer;
-    border-top: 1px solid transparent;
-    border-right: 1px solid transparent;
-    border-left: 1px solid transparent;
-    background: transparent;
-    white-space: nowrap;
-    transition: all 0.12s;
-    user-select: none;
-}
-.tab:hover { color: var(--text2); background: var(--bg3); }
-.tab.active {
-    color: var(--text);
-    background: var(--bg);
-    border-color: var(--border) var(--border) transparent;
-    border-top-color: var(--accent);
-}
-.tab .tab-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
-}
-
-/* content area */
-.content-area {
-    flex: 1;
-    padding: 20px 24px;
-    overflow-y: auto;
-}
-
-/* page views */
-.page-view { display: none; }
-.page-view.active { display: block; }
-
-/* ── PANEL / BOX ─────────────────────────────────────────── */
-.panel {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    margin-bottom: 16px;
-    overflow: hidden;
-}
-.panel-header {
-    background: var(--bg3);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: var(--text2);
-    font-weight: 500;
-}
-.panel-header .ph-title { color: var(--text); font-size: 12px; }
-.panel-header .ph-tag {
-    font-size: 10px;
-    color: var(--text3);
-    margin-left: auto;
-}
-.panel-body { padding: 14px; }
-
-/* ── IFRAME ──────────────────────────────────────────────── */
-iframe {
-    width: 100%;
-    height: 600px;
-    border: none;
-    display: block;
-    border-radius: 2px;
-}
-
-/* ── PROFILE TABLE ───────────────────────────────────────── */
-.profile-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-.profile-table tr {
-    border-bottom: 1px solid var(--border);
-}
-.profile-table tr:last-child { border-bottom: none; }
-.profile-table th {
-    width: 150px;
-    text-align: right;
-    padding: 8px 14px 8px 8px;
-    color: var(--text3);
-    font-weight: 400;
-    vertical-align: top;
-    white-space: nowrap;
-}
-.profile-table th::before { content: '# '; color: var(--border2); }
-.profile-table td {
-    padding: 8px 8px;
-    color: var(--text);
-    vertical-align: top;
-}
-
-/* ── FRIENDS GRID ────────────────────────────────────────── */
-.friends-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-    gap: 10px;
-}
-.friend-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    padding: 10px 6px;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    transition: all 0.15s;
-    text-align: center;
-}
-.friend-card:hover {
-    border-color: var(--accent);
-    background: var(--bg2);
-}
-.friend-card img {
-    width: 48px; height: 36px;
-    object-fit: cover;
-    border-radius: 2px;
-    border: 1px solid var(--border2);
-}
-.friend-card a {
-    font-size: 10px;
-    color: var(--text2);
-    font-weight: 500;
-}
-.friend-card:hover a { color: var(--accent); }
-
-/* ── RELATED PAGES ───────────────────────────────────────── */
-.related-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.related-list li a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 7px 10px;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    color: var(--text2);
-    font-size: 11px;
-    transition: all 0.12s;
-}
-.related-list li a:hover {
-    border-color: var(--accent);
-    color: var(--text);
-    background: var(--bg2);
-    text-decoration: none;
-}
-.related-list .rl-country {
-    font-size: 10px;
-    color: var(--text3);
-}
-
-/* ── STATUS BADGE ────────────────────────────────────────── */
-.badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 10px;
-    padding: 2px 7px;
-    border-radius: 2px;
-    font-weight: 500;
-}
-.badge-green { background: rgba(63,185,80,.12); color: var(--green); border: 1px solid rgba(63,185,80,.25); }
-.badge-blue  { background: rgba(78,158,255,.12); color: var(--accent); border: 1px solid rgba(78,158,255,.25); }
-.badge-yellow{ background: rgba(227,179,65,.12); color: var(--yellow); border: 1px solid rgba(227,179,65,.25); }
-
-/* ── HEADER PROMPT ───────────────────────────────────────── */
-.prompt-line {
-    font-size: 12px;
-    color: var(--text3);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.prompt-line .ps { color: var(--green); }
-.prompt-line .cmd { color: var(--text); }
-
-/* ── MOBILE SIDEBAR STATE ────────────────────────────────── */
-@media (max-width: 768px) {
-    .hamburger { display: flex; align-items: center; justify-content: center; }
-
-    .sidebar {
-        position: fixed;
-        top: 42px;
-        left: 0;
-        bottom: 0;
-        z-index: 95;
-        transform: translateX(-100%);
-        transition: transform 0.22s ease;
-        width: 240px;
-    }
-    .sidebar.open { transform: translateX(0); }
-
-    .topbar-path { display: none; }
-
-    .content-area { padding: 14px; }
-
-    .tabs-bar { display: none; }
-
-    .profile-table th { width: 110px; font-size: 11px; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#008080;font:13px Tahoma,"MS Sans Serif",Arial,sans-serif;color:#000;
+ display:flex;align-items:center;justify-content:center;padding:12px 12px 44px;overflow:hidden}
+.icons{position:fixed;left:12px;top:12px;display:flex;flex-direction:column;gap:18px}
+.icons div{width:72px;text-align:center;color:#fff;font-size:12px;text-shadow:1px 1px #000}
+.icons i{display:block;font-style:normal;font-size:30px;margin-bottom:2px}
+.task{position:fixed;left:0;right:0;bottom:0;height:34px;background:#c0c0c0;display:flex;
+ align-items:center;justify-content:space-between;padding:3px 4px;border-top:2px solid #fff}
+.task .start,.task .clock,.task .app{padding:2px 8px;border:2px solid;border-color:#fff #404040 #404040 #fff}
+.task .start{font-weight:bold}
+.task .app{border-color:#404040 #fff #fff #404040;background:#d8d8d8;margin-left:6px;flex:1;max-width:220px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task .left{display:flex;align-items:center;min-width:0;flex:1}
+.task .clock{border-color:#808080 #fff #fff #808080;font-size:12px}
+.win{background:#c0c0c0;width:min(920px,100%);height:min(620px,100%);display:flex;flex-direction:column;position:relative;z-index:1;
+ border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000}
+.title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;
+ padding:3px 4px;display:flex;justify-content:space-between;align-items:center;margin:2px}
+.title b{display:flex;gap:6px;align-items:center}
+.btns span{display:inline-block;width:16px;height:14px;background:#c0c0c0;color:#000;margin-left:2px;
+ text-align:center;line-height:12px;font-size:11px;border:2px solid;border-color:#fff #404040 #404040 #fff}
+.menu{padding:2px 6px;border-bottom:1px solid #808080}
+.body{flex:1;display:flex;min-height:0;padding:4px;gap:4px}
+.side{width:190px;flex:none;background:#c0c0c0;padding:4px;overflow:auto;
+ border:2px solid;border-color:#808080 #fff #fff #808080}
+.side h4{margin:2px 0 6px;font-size:12px}
+.side a{display:block;padding:5px 6px;margin-bottom:3px;color:#000;text-decoration:none;cursor:pointer;
+ border:2px solid;border-color:#fff #404040 #404040 #fff;background:#c0c0c0}
+.side a:active,.side a.on{border-color:#404040 #fff #fff #404040;background:#d8d8d8;font-weight:bold}
+.view{flex:1;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;min-width:0}
+iframe{width:100%;height:100%;border:0;display:block}
+#native button{font:13px Tahoma,Arial,sans-serif;padding:3px 12px;background:#c0c0c0;cursor:pointer;
+ border:2px solid;border-color:#fff #404040 #404040 #fff}
+#native{display:none;height:100%;overflow-y:auto;background:#fff}
+.cols,.row{display:flex;align-items:center;gap:8px;padding:3px 6px}
+.cols{position:sticky;top:0;background:#c0c0c0;font-weight:bold;border-bottom:2px solid #808080;z-index:1}
+.row{color:#000;text-decoration:none;border-bottom:1px dotted #bbb;font-family:"Courier New",monospace}
+.row:hover{background:#000080;color:#fff}
+.row:hover .ext{color:#ff0}
+.row:hover .ix{color:#c0c0ff}
+.ix{width:36px;text-align:right;flex:none;color:#808080}
+.cover{width:28px;height:36px;object-fit:cover;flex:none;background:#c0c0c0;border:1px solid #808080}
+.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gen{width:110px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ext{width:40px;flex:none;color:#808000;font-weight:bold}
+.msg{padding:24px;text-align:center;font-family:"Courier New",monospace}
+@media(max-width:600px){.gen{display:none}.ix{width:28px}}
+.status{display:flex;gap:4px;padding:3px 4px 4px}
+.status div{flex:1;padding:2px 6px;border:1px solid;border-color:#808080 #fff #fff #808080}
+@media(max-width:600px){
+ body{padding:6px 6px 40px}
+ .icons{display:none}
+ .win{width:100%;height:100%}
+ .body{flex-direction:column}
+ .side{width:auto;display:flex;flex-wrap:wrap;gap:3px}
+ .side h4{display:none}
+ .side a{margin:0}
 }
 </style>
 </head>
 <body>
-
-<!-- ══ TOPBAR ══ -->
-<div class="topbar">
-    <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu">&#9776;</button>
-    <div class="topbar-logo">
-        <span class="dot">▶</span> quakeman <span class="tag">/ j2me modding</span>
-    </div>
-    <div class="topbar-path">
-        <span>~/</span>projects<span>/</span>j2me<span>/</span><span id="path-label">home</span>
-    </div>
-    <nav class="topbar-links">
-        <a href="https://github.com/quakeman22" target="_blank">github</a>
-        <a href="https://www.youtube.com/@QuakemanOF" target="_blank">youtube</a>
-        <a href="#" id="btn-perfil-top">perfil</a>
-    </nav>
+<div class="icons">
+ <div><i>🖥️</i>Meu Computador</div>
+ <div><i>🗑️</i>Lixeira</div>
+ <div><i>📁</i>Arquivos</div>
+</div>
+<div class="task">
+ <div class="left"><span class="start">🪟 Iniciar</span><span class="app">🖥️ SERVIDOR - C:\ARQUIVOS</span></div>
+ <span class="clock" id="clk">00:00</span>
+</div>
+<div class="win">
+ <div class="title"><b>🖥️ SERVIDOR - C:\ARQUIVOS</b><span class="btns"><span>_</span><span>□</span><span>x</span></span></div>
+ <div class="menu">Arquivo &nbsp; Editar &nbsp; Exibir &nbsp; Ajuda</div>
+ <div class="body">
+  <nav class="side" id="nav"><h4>📁 Pastas</h4></nav>
+  <div class="view"><iframe id="frame" title="conteudo"></iframe><div id="native"></div></div>
+ </div>
+ <div class="status"><div id="st">Pronto</div><div>Servidor online</div></div>
 </div>
 
-<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-<!-- ══ LAYOUT ══ -->
-<div class="layout">
-
-<!-- ══ SIDEBAR ══ -->
-<aside class="sidebar" id="sidebar">
-
-    <div class="sidebar-profile">
-        <img src="https://i.imgur.com/tygGc01.png" alt="Quakeman" class="sidebar-avatar">
-        <div class="sidebar-profile-info">
-            <div class="sidebar-profile-name">quakeman</div>
-            <div class="sidebar-profile-status">online</div>
-        </div>
-    </div>
-
-    <!-- Jogos -->
-    <div class="nav-section">
-        <div class="nav-section-header" data-target="nav-jogos">
-            jogos <span class="chevron">&#9658;</span>
-        </div>
-        <ul class="nav-list open" id="nav-jogos">
-            <li><a href="https://quakeman22.github.io/Quakemansite/HTML/downloads3.html" target="post_frame" class="nav-link"><span class="icon">📦</span> todos os jogos</a></li>
-            <li><a href="https://quakeman22.github.io/Quakemansite/HTML/sc1.html" target="post_frame" class="nav-link"><span class="icon">🕵️</span> splinter cell</a></li>
-            <li><a href="https://quakeman22.github.io/Quakemansite/HTML/devalley1.html" target="post_frame" class="nav-link"><span class="icon">🎮</span> devalley</a></li>
-            <li><a href="https://quakeman22.github.io/Quakemansite/HTML/rf1.html" target="post_frame" class="nav-link"><span class="icon">⚽</span> real football</a></li>
-        </ul>
-    </div>
-
-    <!-- Extras -->
-    <div class="nav-section">
-        <div class="nav-section-header" data-target="nav-extras">
-            extras <span class="chevron">&#9658;</span>
-        </div>
-        <ul class="nav-list" id="nav-extras">
-            <li><a href="https://zb3.me/freej2me-web/web/" target="post_frame" class="nav-link"><span class="icon">▶️</span> emulador online</a></li>
-        </ul>
-    </div>
-
-    <!-- Desenvolvimento -->
-    <div class="nav-section">
-        <div class="nav-section-header" data-target="nav-dev">
-            desenvolvimento <span class="chevron">&#9658;</span>
-        </div>
-        <ul class="nav-list" id="nav-dev">
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">🔧</span> ferramentas</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">🗺️</span> edição de mapas</a></li>
-        </ul>
-    </div>
-
-    <!-- Tutoriais -->
-    <div class="nav-section">
-        <div class="nav-section-header" data-target="nav-tut">
-            tutoriais <span class="chevron">&#9658;</span>
-        </div>
-        <ul class="nav-list" id="nav-tut">
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> como traduzir (JP)</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> como traduzir (PirateX)</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> como traduzir (Devalley)</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> tradução v2 (Devalley)</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> jogos netlizard</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> modificar com HALO</a></li>
-            <li><a href="#" target="post_frame" class="nav-link"><span class="icon">📖</span> descompilar J2ME</a></li>
-        </ul>
-    </div>
-
-    <div class="sidebar-bottom">
-        <a href="https://github.com/quakeman22">github.com/quakeman22</a><br>
-        © 2008–2026 Quakeman
-    </div>
-
-</aside>
-
-<!-- ══ MAIN ══ -->
-<main class="main">
-
-    <!-- tabs -->
-    <div class="tabs-bar">
-        <div class="tab active" data-view="home" id="tab-home">
-            <span class="tab-dot"></span> home.html
-        </div>
-        <div class="tab" data-view="profile" id="tab-profile">
-            profile.json
-        </div>
-        <div class="tab" data-view="friends" id="tab-friends">
-            friends.db
-        </div>
-    </div>
-
-    <!-- content -->
-    <div class="content-area">
-
-        <!-- ── HOME ── -->
-        <div class="page-view active" id="view-home">
-            <div class="prompt-line">
-                <span class="ps">$</span>
-                <span class="cmd">cat atualizacoes.html</span>
-                <span class="badge badge-green">live</span>
-            </div>
-            <div class="panel">
-                <div class="panel-header">
-                    <span class="ph-title">Atualizações da Página</span>
-                    <span class="ph-tag">iframe › home3.html</span>
-                </div>
-                <div class="panel-body" style="padding:0">
-                    <iframe name="post_frame" src="/HTML/home3.html"></iframe>
-                </div>
-            </div>
-        </div>
-
-        <!-- ── PERFIL ── -->
-        <div class="page-view" id="view-profile">
-            <div class="prompt-line">
-                <span class="ps">$</span>
-                <span class="cmd">cat profile.json</span>
-            </div>
-            <div class="panel">
-                <div class="panel-header">
-                    <span class="ph-title">quakeman</span>
-                    <span class="badge badge-blue" style="margin-left:auto">perfil</span>
-                </div>
-                <div class="panel-body">
-                    <table class="profile-table">
-                        <tr><th>relacionamento</th><td>solteiro(a)</td></tr>
-                        <tr><th>aniversário</th><td>20 maio</td></tr>
-                        <tr><th>idade</th><td>30</td></tr>
-                        <tr><th>interesses</th><td>jogos java, comunidades antigas, nostalgia</td></tr>
-                        <tr><th>quem sou eu</th><td>um cara que gosta muito do javinha ♥️</td></tr>
-                        <tr><th>moro</th><td>em uma caverna</td></tr>
-                        <tr><th>cidade natal</th><td>Brasil</td></tr>
-                        <tr><th>página web</th><td><a href="#">quakeman.com.br</a></td></tr>
-                        <tr><th>paixões</th><td>J2ME, jogos antigos, web retrô, sistemas antigos</td></tr>
-                        <tr><th>atividades</th><td>editar, programar, traduzir e remasterizar jogos</td></tr>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ── FRIENDS ── -->
-        <div class="page-view" id="view-friends">
-            <div class="prompt-line">
-                <span class="ps">$</span>
-                <span class="cmd">SELECT * FROM friends;</span>
-                <span class="badge badge-yellow">6 rows</span>
-            </div>
-
-            <div class="panel">
-                <div class="panel-header">
-                    <span class="ph-title">Empresas / Estúdios</span>
-                    <span class="ph-tag">friends.db</span>
-                </div>
-                <div class="panel-body">
-                    <div class="friends-grid">
-                        <div class="friend-card">
-                            <img src="https://i.imgur.com/zTElQzq.png" alt="Gameloft">
-                            <a href="#">Gameloft</a>
-                        </div>
-                        <div class="friend-card">
-                            <img src="https://i.imgur.com/B73GI8x.png" alt="Netlizard">
-                            <a href="#">Netlizard</a>
-                        </div>
-                        <div class="friend-card">
-                            <img src="https://i.imgur.com/Q6f9Wi1.png" alt="Devalley">
-                            <a href="#">Devalley</a>
-                        </div>
-                        <div class="friend-card">
-                            <img src="https://i.imgur.com/MmV9nwy.png" alt="OrangePixel">
-                            <a href="#">OrangePixel</a>
-                        </div>
-                        <div class="friend-card">
-                            <img src="https://i.imgur.com/YCfYtJl.png" alt="Glu">
-                            <a href="#">Glu</a>
-                        </div>
-                        <div class="friend-card">
-                            <img src="https://i.imgur.com/maZDUhi.png" alt="Fishlabs">
-                            <a href="#">Fishlabs</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="panel-header">
-                    <span class="ph-title">Páginas Relacionadas</span>
-                    <span class="ph-tag">related.json</span>
-                </div>
-                <div class="panel-body">
-                    <ul class="related-list">
-                        <li><a href="#"><span>J2meFans</span><span class="rl-country">Brasil</span></a></li>
-                        <li><a href="https://www.facebook.com/profile.php?id=100070927246386" target="_blank"><span>Jogos Java</span><span class="rl-country">Brasil</span></a></li>
-                        <li><a href="https://t.me/meuscelularesantigos" target="_blank"><span>Meus Celulares Antigos</span><span class="rl-country">Brasil</span></a></li>
-                        <li><a href="https://t.me/juegos_java" target="_blank"><span>Juegos Java</span><span class="rl-country">Espanhol</span></a></li>
-                        <li><a href="https://www.facebook.com/groups/164177364076344/" target="_blank"><span>Game Java</span><span class="rl-country">Indonésia</span></a></li>
-                        <li><a href="#"><span>AE-Mods</span><span class="rl-country">Rússia</span></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-    </div><!-- /content-area -->
-</main>
-</div><!-- /layout -->
-
 <script>
-// ── Mobile sidebar ──
-const hamburger = document.getElementById('hamburger-btn');
-const sidebar   = document.getElementById('sidebar');
-const backdrop  = document.getElementById('sidebar-backdrop');
+/* ===== CONFIGURE AQUI ===== */
+/* Cada item: nome do menu + src (arquivo .html) OU html (conteúdo embutido de exemplo). */
+const PAGES = [
+  {id:"inicio",  nome:"📄 Início",   html:"<h2>Bem-vindo</h2><p>Escolha uma pasta na barra lateral.</p><pre>C:\\&gt; _</pre>"},
+  {id:"downloads", nome:"💾 Downloads", native:true},
+  {id:"jogos",   nome:"💾 Jogos",    src:"pages/jogos.html",   demo:[["jogo1.jar","120 KB","2009-03-12"],["jogo2.jar","98 KB","2008-11-02"],["leiame.txt","1 KB","2010-01-01"]]},
+  {id:"tools",   nome:"🛠️ Ferramentas", src:"pages/tools.html", demo:[["tool.zip","2.4 MB","2020-05-20"],["editor.exe","310 KB","2019-07-07"]]},
+  {id:"docs",    nome:"📚 Documentos",  src:"pages/docs.html",  demo:[["manual.pdf","1.1 MB","2018-02-14"]]}
+];
+/* ========================== */
 
-function openSidebar()  { sidebar.classList.add('open'); backdrop.classList.add('open'); }
-function closeSidebar() { sidebar.classList.remove('open'); backdrop.classList.remove('open'); }
+const CSS=`<style>body{font:13px "Courier New",monospace;margin:12px;background:#fff;color:#000}
+h2{margin:0 0 8px;font:bold 15px Tahoma,Arial}table{border-collapse:collapse;width:100%}
+th{background:#c0c0c0;text-align:left;padding:3px 8px;border:2px solid;border-color:#fff #404040 #404040 #fff}
+td{padding:3px 8px;border-bottom:1px dotted #aaa}a{color:#00f}tr:hover td{background:#000080;color:#fff}
+tr:hover a{color:#fff}</style>`;
 
-hamburger.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
-backdrop.addEventListener('click', closeSidebar);
-
-// ── Nav accordion ──
-document.querySelectorAll('.nav-section-header').forEach(header => {
-    header.addEventListener('click', () => {
-        const id   = header.dataset.target;
-        const list = document.getElementById(id);
-        const isOpen = list.classList.toggle('open');
-        header.classList.toggle('open', isOpen);
-    });
-    // mark open headers that have open lists
-    const list = document.getElementById(header.dataset.target);
-    if (list && list.classList.contains('open')) header.classList.add('open');
-});
-
-// ── Tab / view switching ──
-const views = { home: 'view-home', profile: 'view-profile', friends: 'view-friends' };
-const tabs  = { home: 'tab-home',  profile: 'tab-profile',  friends: 'tab-friends'  };
-const paths = { home: 'home', profile: 'profile', friends: 'friends' };
-
-function switchView(name) {
-    Object.entries(views).forEach(([k, id]) => {
-        document.getElementById(id).classList.toggle('active', k === name);
-    });
-    Object.entries(tabs).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('active', k === name);
-    });
-    document.getElementById('path-label').textContent = paths[name] || name;
+function demoHtml(p){
+  const rows=p.demo.map(f=>`<tr><td>📄 <a href="#">${f[0]}</a></td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join("");
+  return CSS+`<h2>C:\\${p.id.toUpperCase()}\\</h2><table><tr><th>Nome</th><th>Tamanho</th><th>Data</th></tr>${rows}</table>`;
 }
 
-document.querySelectorAll('[data-view]').forEach(el => {
-    el.addEventListener('click', e => {
-        e.preventDefault();
-        switchView(el.dataset.view);
-        closeSidebar();
-    });
-});
+const nav=document.getElementById("nav"), frame=document.getElementById("frame"), st=document.getElementById("st");
 
-// top "perfil" button
-document.getElementById('btn-perfil-top').addEventListener('click', e => {
-    e.preventDefault();
-    switchView('profile');
-});
+const nat=document.getElementById("native");
+const JSON_URL="https://raw.githubusercontent.com/quakeman22/j2metraduzidos/main/games.json";
+const DL_BASE="https://raw.githubusercontent.com/quakeman22/j2metraduzidos/main/Novas%20Tradu%C3%A7%C3%B5es/";
+const NOIMG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='36'%3E%3Crect width='28' height='36' fill='%23c0c0c0'/%3E%3Ctext x='14' y='22' font-size='9' text-anchor='middle' fill='%23404040' font-family='monospace'%3EJAR%3C/text%3E%3C/svg%3E";
+const esc=s=>s?String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])):"";
+let games=null;
 
-// ── Sidebar nav link tracking ──
-document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-        link.classList.add('active');
-        // switch to home view if it's a game/content link (has target=post_frame)
-        if (link.getAttribute('target') === 'post_frame') {
-            switchView('home');
-        }
-        closeSidebar();
-    });
+function renderDownloads(){
+  const rows=games.map((g,i)=>{
+    const cv=(g.cover_url&&g.cover_url.startsWith("http"))?esc(g.cover_url):NOIMG;
+    return `<a class="row" href="${DL_BASE+encodeURIComponent(g.filename)}" target="_blank" rel="noopener noreferrer">
+     <span class="ix">${String(i+1).padStart(3,"0")}</span>
+     <img class="cover" src="${cv}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${NOIMG}'">
+     <span class="nm">${esc(g.display_name)}</span><span class="gen">${esc(g.genero||"j2me")}</span><span class="ext">.jar</span></a>`;
+  }).join("");
+  nat.innerHTML=`<div class="cols"><span class="ix">#</span><span style="width:28px;flex:none"></span><span class="nm">Nome</span><span class="gen">Gênero</span><span class="ext">Tipo</span></div>`+rows;
+  st.textContent=games.length+" arquivo(s)";
+}
+
+async function loadDownloads(){
+  if(games){ renderDownloads(); return; }
+  nat.innerHTML='<div class="msg">Carregando lista...<br>Aguarde.</div>';
+  try{
+    const r=await fetch(JSON_URL+"?t="+Date.now());
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    if(!Array.isArray(d)) throw new Error("formato inválido");
+    games=d.sort((a,b)=>(a.display_name||"").toLowerCase().localeCompare((b.display_name||"").toLowerCase()));
+    renderDownloads();
+  }catch(e){
+    nat.innerHTML=`<div class="msg" style="color:#c00">Erro ao carregar a lista: ${esc(e.message)}<br><br><button id="rt">Tentar novamente</button></div>`;
+    st.textContent="Erro";
+    document.getElementById("rt").onclick=loadDownloads;
+  }
+}
+
+function open(id){
+  const p=PAGES.find(x=>x.id===id)||PAGES[0];
+  nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.id===p.id));
+  st.textContent="Carregando "+p.nome.replace(/^\S+\s/,"")+"...";
+  if(p.native){
+    frame.style.display="none"; nat.style.display="block";
+    loadDownloads();
+    try{ history.replaceState(null,"","#"+p.id); }catch(e){}
+    return;
+  }
+  frame.style.display="block"; nat.style.display="none";
+  frame.onload=()=>{
+    st.textContent=p.nome.replace(/^\S+\s/,"");
+    /* se a página real não existir, mostra a lista de exemplo */
+    try{
+      const d=frame.contentDocument;
+      if(p.src&&p.demo&&d&&d.body&&/404|not found/i.test(d.title+d.body.innerText.slice(0,200))) frame.srcdoc=CSS+demoHtml(p).replace(CSS,"");
+    }catch(e){}
+  };
+  if(p.src){ frame.removeAttribute("srcdoc"); frame.src=p.src; }
+  else { frame.removeAttribute("src"); frame.srcdoc=CSS+p.html; }
+  try{ history.replaceState(null,"","#"+p.id); }catch(e){}
+}
+
+PAGES.forEach(p=>{
+  const a=document.createElement("a");
+  a.textContent=p.nome; a.dataset.id=p.id;
+  a.onclick=()=>open(p.id);
+  nav.appendChild(a);
 });
+const clk=document.getElementById("clk");
+const tick=()=>clk.textContent=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+tick(); setInterval(tick,30000);
+let first=PAGES[0].id; try{ first=location.hash.slice(1)||first; }catch(e){}
+open(first);
 </script>
 </body>
 </html>
