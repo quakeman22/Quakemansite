@@ -62,6 +62,12 @@ iframe{width:100%;height:100%;border:0;display:block;background:#000}
 .gen{width:110px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ext{width:40px;flex:none;color:#808000;font-weight:bold}
 .msg{padding:24px;text-align:center;font-family:"Courier New",monospace}
+.menu a[data-url]{cursor:pointer}.menu a.on{font-weight:bold;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:12px;align-content:start}
+.pg{text-align:center;padding:6px 4px;font-size:12px;cursor:default}
+.pg i{display:block;font-style:normal;font-size:34px;margin-bottom:3px}
+.pg span{display:inline-block;padding:1px 3px;word-break:break-word}
+.pg.sel span{background:#000080;color:#fff;outline:1px dotted #ff0}
 @media(max-width:700px){
  .icons{flex-direction:row;left:6px;top:6px;gap:6px}
  .w{left:6px!important;top:76px!important;width:calc(100% - 12px)!important;height:calc(100% - 82px)!important}
@@ -110,9 +116,9 @@ iframe{width:100%;height:100%;border:0;display:block;background:#000}
 /* ===== PÁGINAS DA JANELA "ARQUIVOS" ===== */
 const PAGES = [
   {id:"inicio", nome:"📄 Início", html:"<h2>Bem-vindo</h2><p>Escolha uma pasta na barra lateral.</p><pre>C:\\&gt; _</pre>"},
-  {id:"downloads", nome:"💾 Downloads", native:true},
+  {id:"downloads", nome:"💾 Downloads", native:()=>loadDownloads()},
   {id:"jogos", nome:"💾 Jogos", src:"pages/jogos.html", demo:[["jogo1.jar","120 KB","2009-03-12"],["jogo2.jar","98 KB","2008-11-02"],["leiame.txt","1 KB","2010-01-01"]]},
-  {id:"tools", nome:"🛠️ Ferramentas", src:"pages/tools.html", demo:[["tool.zip","2.4 MB","2020-05-20"],["editor.exe","310 KB","2019-07-07"]]},
+  {id:"tools", nome:"🛠️ Ferramentas", native:()=>renderTools()},
   {id:"docs", nome:"📚 Documentos", src:"pages/docs.html", demo:[["manual.pdf","1.1 MB","2018-02-14"]]}
 ];
 /* ======================================== */
@@ -122,8 +128,8 @@ const desk=document.getElementById("desk"), tb=document.getElementById("tb");
 const mobile=()=>innerWidth<=700;
 let z=10, act=null; const wins={};
 
-document.querySelectorAll(".w").forEach((w,n)=>{
-  const id=w.id.slice(2), btn=document.createElement("button");
+function reg(w){
+  const n=Object.keys(wins).length, id=w.id.slice(2), btn=document.createElement("button");
   btn.className="tbtn"; btn.hidden=true; btn.textContent=w.dataset.ico+" "+w.dataset.title.split(" - ")[0];
   btn.onclick=()=>{
     if(w.hidden){ w.hidden=false; focusWin(id); }
@@ -131,7 +137,8 @@ document.querySelectorAll(".w").forEach((w,n)=>{
     else focusWin(id);
   };
   tb.appendChild(btn); wins[id]={w,btn,n,placed:false};
-});
+}
+document.querySelectorAll(".w").forEach(reg);
 
 function focusWin(id){
   act=id;
@@ -142,7 +149,7 @@ function place(o){
   const W=desk.clientWidth,H=desk.clientHeight;
   const w=Math.min(+o.w.dataset.w,W-16),h=Math.min(+o.w.dataset.h,H-16);
   Object.assign(o.w.style,{width:w+"px",height:h+"px",
-   left:Math.max(0,(W-w)/2+o.n*40-20)+"px",top:Math.max(0,(H-h)/2+o.n*30-15)+"px"});
+   left:Math.max(0,(W-w)/2+(o.n%6)*40-20)+"px",top:Math.max(0,(H-h)/2+(o.n%6)*30-15)+"px"});
   o.placed=true;
 }
 function openWin(id){
@@ -177,6 +184,13 @@ desk.addEventListener("pointerdown",e=>{
   t.addEventListener("pointermove",mv); t.addEventListener("pointerup",up);
 });
 desk.addEventListener("click",e=>{
+  const v=e.target.closest("[data-url]");
+  if(v){
+    const w=v.closest(".w"), f=w.querySelector("iframe");
+    f.dataset.src=v.dataset.url; f.src=v.dataset.url; w.querySelector(".nw").href=v.dataset.url;
+    w.querySelectorAll(".menu [data-url]").forEach(x=>x.classList.toggle("on",x===v));
+    return;
+  }
   const b=e.target.closest("[data-a]"); if(!b) return;
   const w=b.closest(".w"), id=w.id.slice(2), a=b.dataset.a;
   if(a==="min") minWin(id); else if(a==="close") closeWin(id); else w.classList.toggle("max");
@@ -246,7 +260,7 @@ function openPage(id){
   st.textContent="Carregando "+nome+"...";
   try{ history.replaceState(null,"","#"+p.id); }catch(e){}
   if(p.native){
-    frame.style.display="none"; nat.style.display="block"; loadDownloads(); return;
+    frame.style.display="none"; nat.style.display="block"; p.native(); return;
   }
   frame.style.display="block"; nat.style.display="none";
   frame.onload=()=>{
@@ -265,6 +279,55 @@ PAGES.forEach(p=>{
   nav.appendChild(a);
 });
 function hashStart(){ try{ return location.hash.slice(1)||PAGES[0].id; }catch(e){ return PAGES[0].id; } }
+
+/* ---------- Ferramentas (programas) ---------- */
+const TB="https://quakeman22.github.io/J2meHtmlTools/tools/";
+const TOOLS=[
+ {id:"doom",nome:"DoomRPG Text Editor",ico:"🕹️",d:"doom-text-desktop.html",m:"doom-text-mobile.html"},
+ {id:"class",nome:"Class Editor",ico:"⚙️",d:"class-editor-desktop.html",m:"class-editor-mobile.html"},
+ {id:"hero",nome:"Herocraft / Fishlabs",ico:"🎯",d:"collider-text-editor-d.html",m:"collider-text-editor-m.html"},
+ {id:"glu",nome:"GLU Text Editor",ico:"📝",d:"glueditor.html",m:"glueditor-mobile.html"},
+ {id:"deval",nome:"Devalley Tools",ico:"🛠️",d:"devalley_text.html"},
+ {id:"jt",nome:"JavaTrans 1.4.5",ico:"☕",d:"JavaTrans1.4.5.html"},
+ {id:"aster",nome:"Asterix Studio",ico:"⭐",d:"asterix_studio.html"},
+ {id:"png",nome:"PNGLab",ico:"🖼️",d:"pnglab.htm"},
+ {id:"b3d",nome:"B3D Tools",ico:"🧊",d:"b3d.html"},
+ {id:"hands",nome:"HandsON Tool",ico:"✋",d:"hands.html"},
+ {id:"ea",nome:"EA Games",ico:"📀",d:"ea.html"},
+ {id:"lang",nome:"LangEditor Port",ico:"🌐",d:"lang.html"},
+ {id:"lang2",nome:"Lang2ME",ico:"📄",d:"lang2me.html",m:"lang2me_mobile.html"},
+ {id:"mi3",nome:"Mapas MI3",ico:"🗺️",d:"MI3_Gameloft_maps.html"},
+ {id:"pir",nome:"Mapas Pirates",ico:"🏴‍☠️",d:"pirates_viewer.html"},
+ {id:"poptt",nome:"Mapas POP TT",ico:"🗺️",d:"POP_TT_Gameloft_maps.html"},
+ {id:"harem",nome:"Mapas POP Harem",ico:"🗺️",d:"harem.html"}
+];
+function renderTools(){
+  nat.innerHTML='<div class="grid">'+TOOLS.map(t=>`<div class="pg" data-tool="${t.id}"><i>${t.ico}</i><span>${esc(t.nome)}</span></div>`).join("")+"</div>";
+  st.textContent=TOOLS.length+" programa(s)";
+}
+function toolWin(t){
+  const id="t_"+t.id;
+  if(wins[id]){ openWin(id); return; }
+  const touch=matchMedia("(pointer:coarse)").matches||mobile();
+  const cur=(touch&&t.m)?t.m:t.d, url=TB+cur;
+  const vars=t.m?`<a data-url="${TB+t.d}" class="${cur===t.d?"on":""}">Desktop</a><a data-url="${TB+t.m}" class="${cur===t.m?"on":""}">Mobile</a>`:"";
+  const w=document.createElement("section");
+  w.className="w"; w.id="w-"+id; w.hidden=true;
+  w.dataset.title=t.nome; w.dataset.ico=t.ico; w.dataset.w=1000; w.dataset.h=640;
+  w.innerHTML=`<div class="title"><b>${t.ico} ${esc(t.nome)}</b><span class="btns"><span data-a="min">_</span><span data-a="max">□</span><span data-a="close">x</span></span></div>
+   <div class="menu">${vars}<a class="nw" href="${url}" target="_blank" rel="noopener">↗ Abrir em nova aba</a></div>
+   <div class="body"><div class="view"><iframe data-src="${url}" title="${esc(t.nome)}"></iframe></div></div><div class="shield"></div>`;
+  desk.appendChild(w); reg(w); openWin(id);
+}
+let selTool=null;
+nat.addEventListener("click",e=>{
+  const pg=e.target.closest(".pg"); if(!pg) return;
+  nat.querySelectorAll(".pg").forEach(x=>x.classList.toggle("sel",x===pg));
+  if(matchMedia("(pointer:coarse)").matches||mobile()) toolWin(TOOLS.find(t=>t.id===pg.dataset.tool));
+});
+nat.addEventListener("dblclick",e=>{
+  const pg=e.target.closest(".pg"); if(pg) toolWin(TOOLS.find(t=>t.id===pg.dataset.tool));
+});
 
 /* abre a janela Arquivos ao entrar */
 openWin("files");
